@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <declare-styleable name="SettingButton">
+        <attr name="buttonIcon" format="reference" />
+        <attr name="buttonValueText" format="string" />
+        <attr name="buttonIconPadding" format="dimension" />
+        <attr name="buttonIconMargin" format="dimension" />
+        <attr name="buttonValueTextColor" format="reference|color" />
+        <attr name="buttonIconWidth" format="dimension" />
+        <attr name="buttonIconHeight" format="dimension" />
+        <attr name="buttonTextSize" format="dimension" />
+    </declare-styleable>
+
+</resources>

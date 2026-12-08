@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/material_dynamic_neutral10"
+    android:backgroundTint="@null"
+    tools:context=".MainActivity">
+
+    <androidx.camera.view.PreviewView
+        android:id="@+id/viewFinder"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintDimensionRatio="3:4"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+    </androidx.camera.view.PreviewView>
+
+    <LinearLayout
+        android:id="@+id/top_buttons_panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginVertical="8dp"
+        android:orientation="horizontal"
+        android:paddingVertical="10dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+        <Button
+            android:id="@+id/btn_size_photo"
+            android:layout_width="0dp"
+            android:layout_height="42dp"
+            android:layout_marginHorizontal="10dp"
+            android:layout_weight="2"
+            android:background="@drawable/setting_buttons_rect"
+            android:padding="0dp"
+            android:text="8МП"
+            android:textColor="@color/button_text_color"
+            android:textSize="14sp"
+            app:backgroundTint="@null" />
+
+        <Button
+            android:id="@+id/btn_aspect_ratio"
+            android:layout_width="0dp"
+            android:layout_height="42dp"
+            android:layout_marginHorizontal="10dp"
+            android:layout_weight="2"
+            android:background="@drawable/setting_buttons_rect"
+            android:padding="0dp"
+            android:text="4:3"
+            android:textColor="@color/button_text_color"
+            android:textSize="14sp"
+            app:backgroundTint="@null" />
+
+        <ImageButton
+            android:id="@+id/btn_camera_flip"
+            android:layout_width="0dp"
+            android:layout_height="42dp"
+            android:layout_marginHorizontal="10dp"
+            android:layout_weight="2"
+            android:background="@drawable/setting_buttons_rect"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            app:backgroundTint="@null"
+            app:srcCompat="@drawable/get_camera" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/panel1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="49dp"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toTopOf="@+id/panel2"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/viewFinder"
+        app:layout_constraintVertical_weight="1">
+
+        <com.baron.shadowsnap.SettingButton
+            android:id="@+id/btn_action_or_timer"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="10dp"
+            android:layout_marginVertical="10dp"
+            android:layout_weight="1"
+            app:buttonIcon="@drawable/mode_motion_detect"
+            app:buttonIconHeight="28dp"
+            app:buttonIconMargin="5dp"
+            app:buttonIconPadding="5dp"
+            app:buttonIconWidth="28dp"
+            app:buttonTextSize="18sp"
+            app:buttonValueText="движение"
+            app:buttonValueTextColor="@color/button_text_color" />
+
+        <com.baron.shadowsnap.SettingButton
+            android:id="@+id/btn_sensitivity_or_time"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="10dp"
+            android:layout_marginVertical="10dp"
+            android:layout_weight="1"
+            app:buttonIcon="@drawable/sensitivity"
+            app:buttonIconHeight="28dp"
+            app:buttonIconMargin="5dp"
+            app:buttonIconWidth="28dp"
+            app:buttonTextSize="18sp"
+            app:buttonValueText="средняя" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/panel2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toTopOf="@+id/btn_start"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/panel1"
+        app:layout_constraintVertical_weight="1">
+
+        <com.baron.shadowsnap.SettingButton
+            android:id="@+id/btn_burst_count"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_margin="10dp"
+            android:layout_weight="1"
+            app:buttonIcon="@drawable/burst_count"
+            app:buttonIconHeight="28dp"
+            app:buttonIconMargin="5dp"
+            app:buttonIconWidth="28dp"
+            app:buttonTextSize="18sp"
+            app:buttonValueText="1 кдр" />
+
+        <com.baron.shadowsnap.SettingButton
+            android:id="@+id/btn_burst_interval"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_margin="10dp"
+            android:layout_weight="1"
+            app:buttonIcon="@drawable/burst_interval"
+            app:buttonIconHeight="28dp"
+            app:buttonIconMargin="5dp"
+            app:buttonIconWidth="28dp"
+            app:buttonTextSize="18sp"
+            app:buttonValueText="1 сек" />
+
+        <com.baron.shadowsnap.SettingButton
+            android:id="@+id/btn_start_delay"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_margin="10dp"
+            android:layout_weight="1"
+            app:buttonIcon="@drawable/start_delay"
+            app:buttonIconHeight="28dp"
+            app:buttonIconMargin="5dp"
+            app:buttonIconWidth="28dp"
+            app:buttonTextSize="18sp"
+            app:buttonValueText="5 сек" />
+    </LinearLayout>
+
+    <com.baron.shadowsnap.SettingButton
+        android:id="@+id/btn_start"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="24dp"
+        android:paddingEnd="12dp"
+        app:buttonIcon="@drawable/security_icon"
+        app:buttonIconHeight="48dp"
+        app:buttonIconMargin="10dp"
+        app:buttonIconWidth="48dp"
+        app:buttonTextSize="24sp"
+        app:buttonValueText="ОХРАНА"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/panel2"
+        app:layout_constraintVertical_weight="1" />
+
+    <!-- Перекрывающий слой боевого режима (поверх всех элементов) -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/blackout_overlay"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="#000000"
+        android:clickable="true"
+        android:elevation="16dp"
+        android:focusable="true"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="gone">
+
+        <!-- Крупный таймер обратного отсчета перед стартом -->
+        <TextView
+            android:id="@+id/tv_countdown"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#666666"
+            android:textSize="72sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="5" />
+
+        <!-- Тусклый счетчик сделанных кадров в боевом режиме -->
+        <TextView
+            android:id="@+id/tv_shot_counter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Кадров: 0"
+            android:textColor="#333333"
+            android:textSize="16sp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- Еле заметная подсказка внизу -->
+        <TextView
+            android:id="@+id/tv_exit_hint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="32dp"
+            android:text="Удерживайте экран 3 сек. для выхода"
+            android:textColor="#262626"
+            android:textSize="12sp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>
