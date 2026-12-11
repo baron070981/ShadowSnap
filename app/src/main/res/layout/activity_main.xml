@@ -194,6 +194,12 @@
         app:layout_constraintTop_toBottomOf="@id/panel2"
         app:layout_constraintVertical_weight="1" />
 
+    <include
+        android:id="@+id/help_overlay"
+        layout="@layout/layout_help_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
     <!-- Перекрывающий слой боевого режима (поверх всех элементов) -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/blackout_overlay"
@@ -251,6 +257,19 @@
             app:layout_constraintStart_toStartOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <ImageButton
+        android:id="@+id/btn_help"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/btn_start"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/panel2"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:scaleType="fitCenter"
+        app:backgroundTint="@null"
+        app:srcCompat="@drawable/help_info" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>
