@@ -32,9 +32,6 @@ class PhotoSaver(private val context: Context) {
         if (rotationDegrees != 0) {
             matrix.postRotate(rotationDegrees.toFloat())
         }
-        if (isFrontCamera) {
-            matrix.postScale(-1f, 1f)
-        }
         val result = Bitmap.createBitmap(
             source, 0, 0, source.width, source.height, matrix, true
         )
