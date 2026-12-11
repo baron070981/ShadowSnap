@@ -84,6 +84,7 @@ class MainActivity : AppCompatActivity() {
         updateUI()
         setupBackPressHandler()
         setupExitHoldListener()
+        setupHelpOverlay()
         permissionManager.checkAndRequest { cameraManager.startCamera() }
     }
 
@@ -176,6 +177,7 @@ class MainActivity : AppCompatActivity() {
         if (isGuardActive) return
         // Гарантируем удержание экрана включённым и запускаем контроль батареи/температуры
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        binding.helpOverlay.root.visibility = View.GONE
         deviceGuardMonitor.start()
         cameraManager.updateStorageLimit()
         isGuardActive = true
@@ -269,10 +271,16 @@ class MainActivity : AppCompatActivity() {
         cameraManager.bindCameraUseCases(isGuardMode = false)
     }
 
-    // Блокирует случайный выход из режима охраны по системной кнопке или жесту «Назад»
+    // Блокирует случайный выход из режима охраны и закрывает окно справки по кнопке «Назад»
     private fun setupBackPressHandler() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                // 1. Если открыт экран справки — просто закрываем его
+                if (binding.helpOverlay.root.visibility == View.VISIBLE) {
+                    binding.helpOverlay.root.visibility = View.GONE
+                    return
+                }
+                // 2. В обычном режиме разрешаем системный выход из приложения
                 if (!isGuardActive) {
                     isEnabled = false
                     onBackPressedDispatcher.onBackPressed()
@@ -320,6 +328,26 @@ class MainActivity : AppCompatActivity() {
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         } else {
             controller.show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    private fun setupHelpOverlay() {
+        // Настраиваем вертикальный список карточек с помощью LinearLayoutManager
+        binding.helpOverlay.rvHelpItems.apply {
+            layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this@MainActivity)
+            adapter = HelpAdapter(HelpContent.getItems())
+        }
+
+        // Открываем окно справки по нажатию на кнопку со знаком вопроса
+        binding.btnHelp.setOnClickListener {
+            binding.helpOverlay.root.visibility = View.VISIBLE
+            // Прокручиваем список в самое начало при каждом открытии
+            binding.helpOverlay.rvHelpItems.scrollToPosition(0)
+        }
+
+        // Закрываем окно справки по нажатию на крестик
+        binding.helpOverlay.btnCloseHelp.setOnClickListener {
+            binding.helpOverlay.root.visibility = View.GONE
         }
     }
 
