@@ -271,5 +271,21 @@
         app:backgroundTint="@null"
         app:srcCompat="@drawable/help_info" />
 
+    <Button
+        android:id="@+id/btn_zoom"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        android:background="@drawable/setting_buttons"
+        android:padding="0dp"
+        android:text="1x"
+        android:textColor="@color/button_text_color"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        app:backgroundTint="@null"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/btn_start"
+        app:layout_constraintTop_toBottomOf="@+id/panel2" />
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>
