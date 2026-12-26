@@ -47,6 +47,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnBurstInterval: SettingButton
     private lateinit var btnStartDelay: SettingButton
     private lateinit var btnStart: SettingButton
+    private lateinit var btnZoom: Button
 
     // Элементы чёрного перекрывающего экрана в режиме охраны
     private lateinit var blackoutOverlay: ConstraintLayout
@@ -72,7 +73,7 @@ class MainActivity : AppCompatActivity() {
         initUiElements()
         settings = CameraSettings(this)
         cameraManager = CameraManager(this, this, viewFinder, settings)
-
+//        btnZoom.postDelayed({ updateUI() }, 300)
         // Настраиваем аварийное отключение охраны при разряде <= 15% или перегреве >= 47 °C
         deviceGuardMonitor = DeviceGuardMonitor(this) { reason ->
             stopGuardMode()
@@ -104,6 +105,7 @@ class MainActivity : AppCompatActivity() {
         tvCountDown = binding.tvCountdown
         tvShotCounter = binding.tvShotCounter
         tvExitHint = binding.tvExitHint
+        btnZoom = binding.btnZoom
     }
 
     // Назначает обработчики нажатий на все кнопки настроек и кнопку старта охраны
@@ -147,6 +149,15 @@ class MainActivity : AppCompatActivity() {
         btnStart.setOnClickListener {
             startGuardMode()
         }
+        cameraManager.setOnCameraReadyListener {
+            updateUI()
+        }
+        btnZoom.setOnClickListener {
+            settings.toggleZoom()
+            cameraManager.applySavedZoom()
+            updateUI()
+        }
+
     }
 
     // Обновляет тексты, иконки и доступность кнопок в соответствии с текущими настройками
@@ -170,6 +181,12 @@ class MainActivity : AppCompatActivity() {
         btnBurstInterval.setValueText(settings.getFormattedBurstInterval())
         btnStartDelay.setValueText(settings.getFormattedStartDelay())
         btnBurstInterval.isEnabled = settings.isBurstIntervalEnabled
+
+        val isSupported = cameraManager.isZoom2xSupported()
+        btnZoom.isEnabled = isSupported
+        btnZoom.alpha = if (isSupported) 1.0f else 0.4f
+        btnZoom.text = if (settings.isZoom2x) "2x" else "1x"
+
     }
 
     // Переводит приложение в режим охраны: пересчитывает память, запускает отсчёт и гасит экран
@@ -356,6 +373,7 @@ class MainActivity : AppCompatActivity() {
         if (permissionManager.hasPermission() && !cameraManager.isCameraStarted) {
             cameraManager.startCamera()
         }
+//        btnZoom.postDelayed({ updateUI() }, 300)
     }
 
     override fun onDestroy() {
