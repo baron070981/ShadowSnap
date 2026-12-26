@@ -6,6 +6,8 @@ import android.util.Log
 import android.util.Size
 import android.view.OrientationEventListener
 import android.view.Surface
+import androidx.annotation.OptIn
+import androidx.camera.core.Camera
 import androidx.camera.camera2.interop.Camera2Interop
 import androidx.camera.camera2.interop.ExperimentalCamera2Interop
 import androidx.camera.core.AspectRatio
@@ -42,16 +44,24 @@ class CameraManager(
     private var imageCapture: ImageCapture? = null // Поток захвата фотографий высокого разрешения
     var isCameraStarted: Boolean = false // Флаг успешного запуска камеры
         private set;
+    private var camera: Camera? = null // Активный экземпляр камеры для управления зумом и чтения характеристик объектива
+    private var lastRotation: Int = Surface.ROTATION_0
+
     private val photoSaver = PhotoSaver(context) // Модуль сохранения снимков в галерею и контроля лимита места
     private val cameraExecutor = Executors.newSingleThreadExecutor() // Отдельный фоновый поток для сохранения фото и анализа кадров без тормозов UI
     private var burstJob: Job? = null // Корутина текущей серии снимков (для защиты от наслоения серий)
     private var imageAnalysis: ImageAnalysis? = null // Поток анализа кадров для детектора движения
     private var motionDetector: MotionDetector? = null // Экземпляр алгоритма обнаружения движения
     private var onMotionDetectedCallback: (() -> Unit)? = null // Колбэк, который срабатывает при фиксации движения в кадре
+    private var onCameraReadyCallback: (() -> Unit)? = null // Колбэк готовности параметров камеры (зум и т.д.)
 
     // Подписывает внешний обработчик (MainActivity) на события движения
     fun setOnMotionDetectedListener(listener: (() -> Unit)?) {
         onMotionDetectedCallback = listener
+    }
+    // Подписывает внешний обработчик (MainActivity) на готовность параметров камеры
+    fun setOnCameraReadyListener(listener: (() -> Unit)?) {
+        onCameraReadyCallback = listener
     }
 
     // Инициализирует CameraX, запускает потоки и включает датчик поворота устройства
@@ -76,6 +86,7 @@ class CameraManager(
             .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
         applyFixedFocus(imageCaptureBuilder)
         imageCapture = imageCaptureBuilder.build()
+        imageCapture?.targetRotation = lastRotation
 
         provider.unbindAll()
 
@@ -84,7 +95,7 @@ class CameraManager(
         } else CameraSelector.DEFAULT_BACK_CAMERA
 
         try {
-            if (isGuardMode) {
+            camera = if (isGuardMode) {
                 // В режиме охраны отключаем живое превью для скрытности и экономии заряда
                 preview = null
                 if (settings.workMode == WorkMode.MOTION) {
@@ -126,14 +137,42 @@ class CameraManager(
                 provider.bindToLifecycle(lifecycleOwner, cameraSelector, preview, imageCapture)
             }
             isCameraStarted = true
+            var isInitialZoomApplied = false
+            // Ждём первого получения характеристик объектива и применяем сохранённый зум ОДИН раз
+            camera?.cameraInfo?.zoomState?.observe(lifecycleOwner) { zoomState ->
+                if (zoomState != null && !isInitialZoomApplied) {
+                    isInitialZoomApplied = true
+                    applySavedZoom()
+                    onCameraReadyCallback?.invoke()
+                }
+            }
         } catch (e: Exception) {
             isCameraStarted = false
+            camera = null
             Log.e("ShadowSnap", "Ошибка bindCameraUseCases: ${e.message}", e)
         }
 
     }
 
+    // Проверяет, поддерживает ли текущий объектив 2-кратный зум
+    fun isZoom2xSupported(): Boolean {
+        val maxZoom = camera?.cameraInfo?.zoomState?.value?.maxZoomRatio ?: 1.0f
+        return maxZoom >= 2.0f
+    }
+
+    // Применяет коэффициент зума из настроек (при отсутствии поддержки 2x сбрасывает на 1x)
+    fun applySavedZoom() {
+        val targetRatio = if (settings.isZoom2x && isZoom2xSupported()) {
+            2.0f
+        } else {
+            if (settings.isZoom2x) settings.isZoom2x = false
+            1.0f
+        }
+        camera?.cameraControl?.setZoomRatio(targetRatio)
+    }
+
     // Настраивает ручной гиперфокальный фокус и подавление мерцания ламп 50 Гц через Camera2 API
+//    @androidx.annotation.OptIn(androidx.camera.camera2.interop.ExperimentalCamera2Interop::class)
     @OptIn(ExperimentalCamera2Interop::class)
     private fun <T> applyFixedFocus(builder: ExtendableBuilder<T>) {
         val extender = Camera2Interop.Extender(builder)
@@ -242,20 +281,62 @@ class CameraManager(
     }
 
     // Слушатель физического наклона смартфона для корректной ориентации итоговых фото
+//    private val orientationEventListener = object : OrientationEventListener(context) {
+//        override fun onOrientationChanged(orientation: Int) {
+//            if (orientation == ORIENTATION_UNKNOWN) return
+//
+//            val rotation = when (orientation) {
+//                in 45..134 -> Surface.ROTATION_270
+//                in 135..224 -> Surface.ROTATION_180
+//                in 225..314 -> Surface.ROTATION_90
+//                else -> Surface.ROTATION_0
+//            }
+//
+//            imageCapture?.targetRotation = rotation
+//        }
+//    }
+
+    // Слушатель физического наклона смартфона с защитой от дребезга на границах углов
     private val orientationEventListener = object : OrientationEventListener(context) {
         override fun onOrientationChanged(orientation: Int) {
             if (orientation == ORIENTATION_UNKNOWN) return
 
-            val rotation = when (orientation) {
-                in 45..134 -> Surface.ROTATION_270
-                in 135..224 -> Surface.ROTATION_180
-                in 225..314 -> Surface.ROTATION_90
+            // Меняем ориентацию только при уверенном повороте, оставляя запас от дребезга
+            val newRotation = when (lastRotation) {
+                Surface.ROTATION_0 -> when {
+                    orientation in 60..120 -> Surface.ROTATION_270
+                    orientation in 150..210 -> Surface.ROTATION_180
+                    orientation in 240..300 -> Surface.ROTATION_90
+                    else -> Surface.ROTATION_0
+                }
+                Surface.ROTATION_90 -> when {
+                    orientation in 330..360 || orientation in 0..30 -> Surface.ROTATION_0
+                    orientation in 150..210 -> Surface.ROTATION_180
+                    orientation in 60..120 -> Surface.ROTATION_270
+                    else -> Surface.ROTATION_90
+                }
+                Surface.ROTATION_180 -> when {
+                    orientation in 330..360 || orientation in 0..30 -> Surface.ROTATION_0
+                    orientation in 240..300 -> Surface.ROTATION_90
+                    orientation in 60..120 -> Surface.ROTATION_270
+                    else -> Surface.ROTATION_180
+                }
+                Surface.ROTATION_270 -> when {
+                    orientation in 330..360 || orientation in 0..30 -> Surface.ROTATION_0
+                    orientation in 150..210 -> Surface.ROTATION_180
+                    orientation in 240..300 -> Surface.ROTATION_90
+                    else -> Surface.ROTATION_270
+                }
                 else -> Surface.ROTATION_0
             }
 
-            imageCapture?.targetRotation = rotation
+            if (newRotation != lastRotation) {
+                lastRotation = newRotation
+                imageCapture?.targetRotation = newRotation
+            }
         }
     }
+
 
     // Полностью останавливает камеру, фоновый поток и отменяет активную серию снимков
     fun stopCamera() {
