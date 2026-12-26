@@ -39,6 +39,7 @@ private const val KEY_SENSITIVITY       = "sensitivity"
 private const val KEY_ASPECT_RATIO      = "aspect_ratio"
 private const val KEY_PHOTO_RESOLUTION  = "photo_resolution"
 private const val KEY_SHADOW_SNAP_PREFS = "shadow_snap_prefs"
+private const val KEY_IS_ZOOM_2X = "is_zoom_2x"
 
 class CameraSettings(context: Context) {
 
@@ -97,6 +98,11 @@ class CameraSettings(context: Context) {
             field = value
             prefs.edit().putString(KEY_PHOTO_RESOLUTION, value.name).apply()
         }
+    var isZoom2x: Boolean = prefs.getBoolean(KEY_IS_ZOOM_2X, false)
+        set(value) {
+            field = value
+            prefs.edit().putBoolean(KEY_IS_ZOOM_2X, value).apply()
+        }
 
     // для вкл/выкл настройки интервала между кадрами в серии кадров
     // если выбран один кадр, то настройка отключается
@@ -122,6 +128,13 @@ class CameraSettings(context: Context) {
     fun toggleCamera() {
         isFrontCamera = !isFrontCamera
     }
+
+    // Переключает зум между 1x и 2x и возвращает новое состояние
+    fun toggleZoom() {
+        isZoom2x = !isZoom2x
+    }
+
+    fun getZoomRatio(): Float = if (isZoom2x) 2.0f else 1.0f
 
     fun nextWorkMode() {
         workMode = nextItem(WorkMode.entries, workMode)
